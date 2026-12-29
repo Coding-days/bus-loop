@@ -35,7 +35,17 @@ canvas:focus-visible{outline-offset:-4px}
 header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) max(10px,calc(50vw - 300px)) 8px;background:var(--sign);box-shadow:0 3px 0 #d9ceb0;z-index:2}
 h1{font-size:22px;line-height:1;font-weight:800;margin:0 auto 0 4px;white-space:nowrap}
 header button{padding:0;display:grid;place-items:center}
-header svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#times{margin-bottom:20px}
+#times button{flex:1;padding:4px;font-weight:800;font-size:19px}
+#times small{display:block;font-size:13px;font-weight:600}
+#race,#trips,.timed header>:not(#race),.timed footer>:not(#trips),.timed #bHint{display:none}
+.timed #race,.timed #trips{display:flex;flex:1;align-items:center;justify-content:space-between}
+#race{font-size:21px;font-weight:800}
+#remain{font-variant-numeric:tabular-nums;font-size:28px;min-width:70px}
+#remain.low{color:#b02329}
+#race button{padding:0 12px;font-size:16px}
+#trips{min-height:44px;justify-content:space-evenly!important}
+header svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 #rival{display:none;flex:1;grid-template-columns:44px minmax(0,1fr) auto;column-gap:10px;align-items:center;font-size:14px;line-height:1.1}
 .vs header>:not(#rival){display:none}.vs #rival{display:grid}#bQuit{grid-row:span 2}
 .lane{display:grid;grid-template-columns:76px minmax(0,1fr) 34px;gap:7px;align-items:center;height:22px}.lane span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lane b{text-align:right}
@@ -50,7 +60,7 @@ main{flex:1;position:relative;min-height:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:max-content;max-width:min(92%,400px);background:var(--ink);color:#fff;padding:7px 16px;border-radius:14px;text-align:center;line-height:1.25;pointer-events:none;transition:opacity .3s}
 #hint.off{opacity:0}
-#bHint{position:absolute;right:4px;bottom:7px;width:46px;height:52px;padding:2px 0;border-radius:16px;background:#ffcf33;box-shadow:0 3px 0 #c79a10;font-size:14px;line-height:1.1}#bHint svg{width:25px;height:25px;display:block;margin:0 auto;fill:#fff;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.vs #bHint{display:none}
+#bHint{position:absolute;right:4px;bottom:7px;width:46px;height:52px;padding:2px 0;border-radius:16px;background:#ffcf33;box-shadow:0 3px 0 #c79a10;font-size:14px;line-height:1.1}#bHint svg{width:29px;height:29px;display:block;margin:0 auto;fill:#fff;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.vs #bHint{display:none}
 footer{display:flex;gap:8px;align-items:stretch;padding:8px max(10px,calc(50vw - 300px)) max(8px,env(safe-area-inset-bottom,0px));background:var(--sign);box-shadow:0 -3px 0 #d9ceb0;z-index:4}
 footer b{display:block;font-weight:800}
 footer button{flex:1;padding:4px 6px;line-height:1.15;font-size:14px}footer button b{font-size:16px}footer #bShop{background:#ffcf33;box-shadow:0 3px 0 #c79a10;line-height:1}#bShop b{font-size:22px}
@@ -64,6 +74,7 @@ h2{font-size:34px;line-height:1.05;font-weight:800;margin:0 0 6px}
 .card p{margin:0 0 16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 130px}
 .main{background:var(--go);color:#fff;box-shadow:0 3px 0 #164fa6}
+#mixedStart{width:100%;margin-bottom:15px;background:#ffcf33;box-shadow:0 3px 0 #c79a10;font-weight:800}
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 16px}
 #grid button{padding:0;font-size:19px;font-weight:800}
 #grid .done{background:#ffcf33;box-shadow:0 3px 0 #c79a10}
@@ -86,9 +97,10 @@ h3{font-size:20px;line-height:1.1;margin:20px 0 4px}.line{display:flex;gap:8px;m
 </style>
 <div id="bar" role="status" hidden><p><b id="barT"></b><span id="barP"></span></p><button id="barNo" aria-label="Dismiss">Later</button><button id="barGo" class="main">Update</button></div>
 <header>
+  <div id="race"><span id="remain" role="timer"></span><span id="clears"></span><button id="quitTime">Exit</button></div>
   <h1 id="title">Level 1</h1>
-  <button id="bLevels" aria-label="Choose a level"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-  <button id="bUndo" aria-label="Undo last bus"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 11h-3"/></svg></button>
+  <button id="bLevels" aria-label="Choose a level or time trial"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+  <button id="bUndo" aria-label="Undo last move"><svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 11h-3"/></svg></button>
   <button id="bRestart" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5"/></svg></button>
   <button id="bFast" aria-label="Double speed" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m4 5 8 7-8 7zM13 5l8 7-8 7z"/></svg></button>
   <button id="bRiders" aria-label="Choose your riders"><svg viewBox="0 0 24 24"><circle cx="6" cy="6.5" r="2.6"/><circle cx="18" cy="6.5" r="2.6"/><circle cx="12" cy="13" r="7.6" fill="#fff"/><path d="M9.3 11.8v.1M14.7 11.8v.1M10 15.5q2 1.8 4 0"/></svg></button>
@@ -97,11 +109,17 @@ h3{font-size:20px;line-height:1.1;margin:20px 0 4px}.line{display:flex;gap:8px;m
     <div class="lane them"><span id="rvName"></span><i><u id="rvBar"></u></i><b id="rvLeft"></b></div><div id="rvBays" aria-hidden="true"></div></div>
 </header>
 <main>
-  <canvas id="c" tabindex="0" aria-label="Game board. Use the arrow keys to pick a bus and Enter to send it."></canvas>
+  <canvas id="c" tabindex="0" aria-label="Game board. Use the arrow keys to pick a vehicle and Enter to send it."></canvas>
   <div id="hint" role="status"></div>
   <button id="bHint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M8.6 15.2A6.8 6.8 0 1 1 15.4 15.2Q15 16 15 18H9q0-2-.4-2.8z"/></svg><span id="hintC"></span></button>
   <div class="veil" id="end" hidden><div class="card" role="dialog" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><button id="endC"></button><button id="endS">Visit the shop</button><div class="row"><button id="endA"></button><button id="endB" class="main"></button></div></div></div>
-  <div class="veil" id="pick" hidden><div class="card" role="dialog" aria-labelledby="pickT"><h2 id="pickT">Play</h2><button id="bVs" class="red" style="width:100%;margin:6px 0 14px;font-size:20px;min-height:52px">Versus</button><p>Finished levels are yellow. After 24, you get remixed hard ones forever. Every level can be won without buying anything.</p><div id="grid"></div><div class="row"><button id="bSound" aria-pressed="true"></button><button id="pickX" class="main">Back to the game</button></div></div></div>
+  <div class="veil" id="pick" hidden><div class="card" role="dialog" aria-labelledby="pickT"><h2 id="pickT">Play</h2><h3>Time trial</h3>
+    <p>Clear as many maps as you can. Match each group’s colour and trip. Gridlock skips a map. The clock keeps running.</p>
+    <div class="row" id="times"></div>
+    <button id="bVs" class="red" style="width:100%;margin:0 0 14px;font-size:20px;min-height:52px">Versus</button>
+    <h3>Levels</h3>
+    <p>Yellow means complete. Endless remixes follow level 42.</p>
+    <button id="mixedStart">🚌 ⛴️ ✈️ &nbsp; Mixed trips · Level 25</button><div id="grid"></div><div class="row"><button id="bSound" aria-pressed="true"></button><button id="pickX" class="main">Back to the game</button></div></div></div>
   <div class="veil" id="duel" hidden><div class="card" role="dialog" aria-labelledby="duelT"><h2 id="duelT">Versus</h2>
     <p>Same board, first to empty it wins. Spend points on help for you, or on trouble for them.</p>
     <h3>Against the computer</h3><div class="row" id="cpu"><button data-k="easy">Easy</button><button data-k="medium">Medium</button><button data-k="hard">Hard</button></div>
@@ -110,9 +128,9 @@ h3{font-size:20px;line-height:1.1;margin:20px 0 4px}.line{display:flex;gap:8px;m
   <div class="veil" id="ask" hidden><div class="card" role="dialog" aria-labelledby="askT"><h2 id="askT">A challenge</h2><p id="askP"></p><div class="row"><button id="askNo">Not now</button><button id="askYes" class="main">Play</button></div></div></div>
   <div class="veil" id="lost" hidden><div class="card" role="dialog" aria-labelledby="lostT"><h2 id="lostT">Dead end</h2><p id="lostP"></p><div class="row"><button id="lostX">Keep playing</button><button id="lostGo" class="main"></button></div></div></div>
   <div class="veil" id="shop" hidden><div class="card" role="dialog" aria-labelledby="shopT"><h2 id="shopT">Shop</h2><p id="shopP"></p><p class="purse" id="purse"></p>
-    <div id="shelf"></div><p>In the middle of a level, the bar below also sells instant help: fill a parked bus, or airlift a blocked one.</p>
+    <div id="shelf"></div><p>In the middle of a level, the bar below also sells instant help: fill a parked vehicle, or airlift a blocked one.</p>
     <div class="row"><button id="shopX" class="main"></button></div></div></div>
-  <div class="veil" id="wear" hidden><div class="card" role="dialog" aria-labelledby="wearT"><h2 id="wearT">Riders</h2><p>Pick who rides your buses.</p>
+  <div class="veil" id="wear" hidden><div class="card" role="dialog" aria-labelledby="wearT"><h2 id="wearT">Riders</h2><p>Pick who rides with you.</p>
     <div id="sets"></div>
     <h3>Or make your own</h3>
     <label for="emo">Type up to 4 emoji</label>
@@ -123,11 +141,12 @@ h3{font-size:20px;line-height:1.1;margin:20px 0 4px}.line{display:flex;gap:8px;m
     <div class="row"><button id="wearX" class="main">Back to the game</button></div></div></div>
 </main>
 <footer>
+  <div id="trips"><span>🚌 City</span><span>⛴️ Island</span><span>✈️ Flight</span></div>
   <button id="bShop" aria-label="Open the shop"><b id="pts">0</b><span id="ptsL">Shop</span></button>
   <button id="pDeck" aria-label="Build an upper parking bay"><span>Upper bay</span><b id="cDeck"></b></button>
-  <button id="pFill" aria-label="Fill a parked bus"><span>Fill a bus</span><b id="cFill"></b></button>
+  <button id="pFill" aria-label="Fill a parked vehicle"><span>Fill seats</span><b id="cFill"></b></button>
   <div id="sab"></div>
-  <button id="pAir" aria-label="Airlift any bus" aria-pressed="false"><span>Airlift</span><b id="cAir"></b></button>
+  <button id="pAir" aria-label="Airlift any vehicle" aria-pressed="false"><span>Airlift</span><b id="cAir"></b></button>
 </footer>
 
 <!-- ENGINE: rules, level generator and solver. No drawing in here. -->
@@ -272,6 +291,32 @@ function present(lv,gone,id){                    // in the lot now, not still in
 }
 const movable=(lv,gone)=>lv.buses.filter(b=>present(lv,gone,b.id)&&!lv.block[b.id].some(i=>present(lv,gone,i))).map(b=>b.id);
 
+// In mixed maps a route encodes both ticket colour and transport.
+// Each upper bay serves the same transport as the bay beneath it.
+const SHAPES=['circle','oval','square','egg','bean','peanut','clover','heart'];
+const MIXED_COUNT=18,LEVEL_COUNT=LEVELS.length+MIXED_COUNT;
+const mode=(lv,c)=>lv.spec.mixed?c%3:0;
+const bayMode=(lv,i)=>mode(lv,i%lv.spec.spots);
+function hasBay(lv,spots,park,c){
+  if(!lv.spec.mixed)return park.length<spots;
+  const type=mode(lv,c);
+  let free=0;
+  for(let i=0;i<spots;i++)if(bayMode(lv,i)===type)free++;
+  for(const route of park)if(mode(lv,route)===type)free--;
+  return free>0;
+}
+function mixedLevel(i,timed=false){
+  const tier=timed?0:Math.floor(i/6);
+  const spec={mixed:true,shape:SHAPES[i%8],cap:timed?18:26-tier*2,spots:4,
+    cols:timed||!tier?6:9,n:timed?6+i%4:12+tier*5+i%6,
+    tun:tier===2?[3+i%4]:tier&&i%2?[3]:[],diag:timed||i>=2,
+    open:timed?2:3+tier,clump:timed?1:2,mix:tier*5,seed:100+i*31};
+  const lv=generate(spec);
+  // Keep the same layout but use a known legal departure order if shuffling jams it.
+  if(!exact(lv,null,5000).win)lv.queue=friendly(lv);
+  return lv;
+}
+
 /* Plays a whole level with a picking strategy. noise 1 = random taps, 0 = always the best-looking bus. */
 function playout(lv,R,noise,look=0){
   const {spec,buses,queue}=lv,gone=new Set(),park=[],loop=Array(spec.cols).fill(0),moves=[];let size=0,q=0;
@@ -282,7 +327,10 @@ function playout(lv,R,noise,look=0){
   settle();
   while(gone.size<buses.length){
     if(park.length>=spec.spots)return {win:false,moves};
-    const m=movable(lv,gone);let pick=m[Math.floor(R()*m.length)];
+    let m=movable(lv,gone);
+    if(spec.mixed)m=m.filter(i=>hasBay(lv,spec.spots,park.map(p=>p.c),buses[i].color));
+    if(!m.length)return {win:false,moves};
+    let pick=m[Math.floor(R()*m.length)];
     if(R()>=noise){
       let bs=-1e9;
       for(const id of m){
@@ -336,6 +384,7 @@ function exact(lv,from,limit=300000){
     if(++nodes>limit){gaveUp=true;return false}
     const opts=[];
     for(let i=0;i<N;i++)if(inLot(i)&&!block[i].some(inLot)){  // best-looking first, but every one gets tried
+      if(lv.spec.mixed&&!hasBay(lv,spots,park.map(p=>p[0]),col[i]))continue;
       let have=loop[col[i]];for(const p of park)if(p[0]===col[i])have-=p[1];
       let near=0;for(let k=0;k<12&&q+k<Q.length;k++)if(Q[q+k]===col[i])near+=1-k/12;
       let frees=0;for(let j=0;j<N;j++)if(!gone[j]&&block[j].includes(i))frees++;
@@ -375,6 +424,8 @@ function rewind(lv,moves,spots){                 // fewest taps to take back unt
 }
 function levelAt(n){                             // 0-based; past the list, make a new solvable one
   if(n<LEVELS.length)return generate(LEVELS[n]);
+  if(n<LEVEL_COUNT)return mixedLevel(n-LEVELS.length);
+  n-=MIXED_COUNT; // retain the original remix seeds
   // a tuned hard level, mirrored and recoloured, so it is still known to be winnable
   const k=n-LEVELS.length,base=LEVELS[9+(k*7)%15],lv=generate(base),R=rngOf(n),pal=[...Array(8).keys()].sort((a,b)=>a-b);
   for(let i=7;i;i--){const j=Math.floor(R()*(i+1));[pal[i],pal[j]]=[pal[j],pal[i]]}
@@ -480,8 +531,10 @@ class Bot{                                       // plays the same board by the 
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const W=420,H=806,TOP=-70,SIDE=20,ROAD=404,SPOTY=336,GAP=25,RATE=5,TAU=Math.PI*2,CX=229;   // RATE: rows passing the gate per second
-const RZ=1.2,PITCH=15*RZ,PIPEK=.7;                         // space between riders in a row; rider size inside the pipe
+const RZ=1.32,PITCH=18,PIPEK=.77;                         // space between riders in a row; rider size inside the pipe
 const COL=[['#e93f3b','#a81f22','#ff7b70'],['#2b7bf0','#1450ad','#6fb0ff'],['#ffc414','#c98b00','#ffe37a'],['#25a849','#12702c','#6bd685'],['#ff78bd','#cc3f8b','#ffb5dc'],['#8646d6','#56249a','#b98af2'],['#25c4da','#0f8698','#87ecf7'],['#ff8420','#bd5200','#ffb677'],['#3b4054','#171a26','#8c94ab']];
+const TRANSPORT=['bus','boat','plane'],TRIP=['City','Island','Flight'];
+const paint=c=>S.lv.spec.mixed?Math.floor(c/3):c;
 const NAME=['red','blue','yellow','green','pink','purple','cyan','orange','black'];
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=t=>t*t*(3-2*t);
 
@@ -491,8 +544,17 @@ const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=t=>t
 const COMBO_GAP=.8,MAX_MULT=5;
 let save={hints:{n:0,c:0},nick:'',boost:[],riders:'mix',emoji:[],pics:[],pts:0,deck:0,at:0,done:[],moves:[],sound:true};
 try{Object.assign(save,JSON.parse(localStorage.getItem('busloop')||'{}'))}catch(e){}
+if(!save.mixedMaps){
+  const migrate=n=>n>=LEVELS.length?n+MIXED_COUNT:n;
+  save.done=save.done.map(migrate);
+  if(save.at>LEVELS.length||save.moves.length||save.deck||save.boost.length)save.at=migrate(save.at);
+  save.hints.n=migrate(save.hints.n);
+  save.mixedMaps=true;
+}
+let sprint=null;
 let VS=null;                                     // the match being played, if any
-const store=()=>{if(VS)return;try{localStorage.setItem('busloop',JSON.stringify(save))}catch(e){}};
+function persist(data){try{localStorage.setItem('busloop',JSON.stringify(data))}catch(e){}}
+const store=()=>{if(!VS&&!sprint)persist(save)};
 
 /* ---------- sound ---------- */
 let ac;
@@ -567,7 +629,8 @@ const boostCost=()=>save.boost.reduce((a,k)=>a+BOOST[k],0);
 const wallet=()=>save.pts+(S.over==='win'?0:S.earned||0);   // points earned in this try count at once
 const addDeck=i=>S.spots.push({x:bay(i,S.lv.spec.spots,1),bus:null,flash:0,up:1});
 function start(n,moves=[],marks=[]){
-  if(S.lv&&S.over!=='win'&&!VS){                      // nothing spent on an unfinished try is lost
+  clearTimeout(say.t);
+  if(S.lv&&S.over!=='win'&&!VS&&!sprint){                      // nothing spent on an unfinished try is lost
     save.pts+=refund(S.moves)-refund(moves);
     if(n!==S.n){save.pts+=deckCost(save.deck)+boostCost();save.deck=0;save.boost=[]}
   }
@@ -576,7 +639,7 @@ function start(n,moves=[],marks=[]){
     if(save.deck)save.pts+=DECK(--save.deck);else save.pts+=BOOST[save.boost.pop()];
   }
   const has=k=>save.boost.includes(k);
-  const lv=VS?vsLevel(VS.seed):levelAt(n);
+  const lv=VS?vsLevel(VS.seed):sprint?mixedLevel(sprint.map,true):levelAt(n);
   if(has('loop'))lv.spec={...lv.spec,cap:lv.spec.cap+6};
   if(has('tidy'))lv.queue=friendly(lv);
   const sp=lv.spec;
@@ -597,6 +660,8 @@ function start(n,moves=[],marks=[]){
   $('end').hidden=true;sel=-1;ground=null;
   document.body.classList.toggle('vs',!!VS);$('ptsL').textContent=VS?'points':'Shop';$('title').textContent='Level '+(n+1);$('bUndo').disabled=!S.moves.length;
   const tip={0:'Tap a bus to drive it up. Riders only board a bus of their own colour.',1:'A bus drives the way its arrow points. Move whatever blocks it first.',2:'Short buses hold 12 riders, long ones hold 24.',3:'Diagonal buses follow their arrows too.',5:'The tunnel holds more buses. The next rolls out when its exit is free.',4:'Load several buses at once to chain a combo and earn more points.',6:'Look along the pipe to see which colours come next.',7:'Parking tight? Points can be spent right away on an upper bay.'}[n];
+  if(sprint){$('hint').classList.add('off');return}
+  if(lv.spec.mixed&&!moves.length)return say('Match colour and trip. City buses, island boats and flights each need their own bay.',4300);
   if(VS)return say('Go! First to empty the lot wins.',2600);
   if(tip)$('hint').textContent=tip;$('hint').classList.toggle('off',!tip||moves.length>0);
 }
@@ -647,8 +712,9 @@ function send(id,air=false){
     b.bump={d:Math.max(4,d+3),t:0,who:inWay.filter(i=>hit(sweep(S.lv.buses[id],d+4),busBox(S.lv.buses[i])))};
     beep(170,.09,'square',.04);return false;
   }
-  const spot=S.spots.find(s=>!s.bus&&!(s.cone>0));
-  if(!spot){S.spots.forEach(s=>s.flash=1);beep(140,.18,'sawtooth',.05);if(!S.quiet)say('Every parking spot is taken. Wait for a bus to fill up.');return false}
+  const type=mode(S.lv,b.color);
+  const spot=S.spots.find((s,i)=>!s.bus&&!(s.cone>0)&&bayMode(S.lv,i)===type);
+  if(!spot){S.spots.forEach((s,i)=>{if(bayMode(S.lv,i)===type)s.flash=1});beep(140,.18,'sawtooth',.05);if(!S.quiet)say('Wait for a free '+TRANSPORT[type]+' bay.');return false}
   // way out: straight ahead to the ring road, round it, then up into the spot
   const [ux,uy]=DIR[b.h],X0=17,X1=W-17,Y1=785,ts=[];
   if(ux>.1)ts.push((X1-b.x)/ux);if(ux<-.1)ts.push((X0-b.x)/ux);if(uy>.1)ts.push((Y1-b.y)/uy);if(uy<-.1)ts.push((ROAD-b.y)/uy);
@@ -664,6 +730,11 @@ function send(id,air=false){
 }
 
 const turn=(a,b,t)=>a+(((b-a)%TAU+TAU*1.5)%TAU-Math.PI)*t;
+function gridlocked(){
+  if(!S.lv.spec.mixed)return S.spots.every(s=>s.bus&&s.bus.st==='park');
+  if(!S.spots.some(s=>s.bus)||S.spots.some(s=>s.bus&&s.bus.st!=='park'))return false;
+  return !movable(S.lv,S.gone).some(id=>S.spots.some((s,i)=>!s.bus&&bayMode(S.lv,i)===mode(S.lv,S.bus[id].color)));
+}
 function step(dt){
   S.t+=dt;
   const L=S.loop,n=S.slots.length,sp=L.len/n,o0=S.off,mv=RATE*sp*dt;S.off=(S.off+mv)%L.len;
@@ -711,24 +782,70 @@ function step(dt){
   S.bits=S.bits.filter(p=>p.t<p.l);
   for(const p of S.pops)p.t+=dt*1.3;S.pops=S.pops.filter(p=>p.t<1);
   if(!S.quiet&&!S.over){
-    if(S.aboard===S.total&&S.spots.every(s=>!s.bus))finish(true);
-    else if(S.spots.every(s=>s.bus&&s.bus.st==='park')&&calmNow()){S.stuck+=dt;if(S.stuck>.8){if(VS)vsGrid(dt);else finish(false)}}
+    if(S.aboard===S.total&&(sprint||S.spots.every(s=>!s.bus)))finish(true);
+    else if(gridlocked()&&calmNow()){S.stuck+=dt;if(S.stuck>.8){if(VS)vsGrid(dt);else finish(false)}}
     else{S.stuck=0;S.grid=null}
   }
 }
 function puff(x,y,n){if(S.quiet||calm)return;for(let i=0;i<n;i++)S.bits.push({x:x+(i-1)*8,y,vx:(i-1)*24,vy:20,t:0,l:.45,c:'#ffffff',r:5,f:1})}
+/* A time trial uses a temporary wallet and one real-time deadline across maps. */
+function startTrial(minutes){
+  const back=sprint?.back||save;
+  sprint={back,minutes,map:Math.floor(Math.random()*100000),score:0,until:Date.now()+minutes*60000};
+  save={...back,pts:0,deck:0,boost:[],moves:[],marks:[],hints:{n:0,c:0}};
+  document.body.classList.add('timed');
+  $('pick').hidden=true;
+  start(0);resize();trialClock();publish();cv.focus({preventScroll:true});
+}
+function leaveTrial(){
+  save=sprint.back;sprint=null;S.over='win';
+  document.body.classList.remove('timed');
+  start(save.at,save.moves,save.marks);resize();publish();
+}
+function trialClock(){
+  const t=sprint,seconds=Math.max(0,Math.ceil((t.until-Date.now())/1000));
+  if(t.seconds!==seconds){
+    t.seconds=seconds;
+    $('remain').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+    $('remain').classList.toggle('low',seconds<=10);
+  }
+  if(t.shown!==t.score){t.shown=t.score;$('clears').textContent=t.score+' cleared'}
+  if(seconds||S.over)return;
+  S.over='timeout';$('hint').classList.add('off');
+  const best=t.back.records??={};
+  best[t.minutes]=Math.max(best[t.minutes]||0,t.score);
+  persist(t.back);
+  $('endT').textContent='Time’s up';
+  $('endP').textContent=`You cleared ${t.score} ${t.score===1?'map':'maps'} in ${t.minutes} min. Best for this time limit is ${best[t.minutes]}.`;
+  $('endC').hidden=$('endS').hidden=true;
+  $('endA').textContent='Back to game';$('endB').textContent='Race again';
+  $('end').hidden=false;$('endB').focus();
+}
+$('quitTime').onclick=leaveTrial;
+$('times').onclick=e=>{
+  const button=e.target.closest('button');
+  if(button){wake();startTrial(+button.dataset.minutes)}
+};
 function finish(win){
+  if(sprint){
+    if(Date.now()>=sprint.until)return trialClock();
+    if(win)sprint.score++;
+    sprint.map++;start(0);trialClock();
+    say(win?'Map cleared!':'Gridlock! Map skipped.',900);
+    beep(win?880:196,.2,'triangle');return;
+  }
   if(VS)return vsEnd(win?'win':'lose');
   S.over=win?'win':'lose';
   if(win){if(!save.done.includes(S.n))save.done.push(S.n);save.at=S.n+1;save.moves=[];save.marks=[];save.deck=0;save.boost=[];save.pts+=S.earned;store();[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.1,i*.11))}
   else [330,262,196].forEach((f,i)=>beep(f,.28,'triangle',.1,i*.16));
   lifting=false;money();
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
+  const completed=S.lv;
   setTimeout(()=>{
-    if(!S.over)return;
+    if(S.lv!==completed||!S.over)return;
     $('endT').textContent=win?'Everyone’s aboard':'Gridlock';
-    $('endP').textContent=win?`${S.total} riders, ${S.bus.length} buses. You earned ${S.earned} points${S.best>1?` with a best combo of ×${S.best}`:''}.`
-      :`The parked buses need ${list([...new Set(S.spots.map(s=>NAME[s.bus.color]))])}, and nobody in the loop is wearing that.`;
+    $('endP').textContent=win?`${S.total} riders, ${S.bus.length} vehicles. You earned ${S.earned} points${S.best>1?` with a best combo of ×${S.best}`:''}.`
+      :S.lv.spec.mixed?'No vehicle with a clear path has a matching bay.':`The parked buses need ${list([...new Set(S.spots.filter(s=>s.bus).map(s=>NAME[s.bus.color]))])}, and nobody in the loop is wearing that.`;
     const c=DECK(save.deck);$('endC').hidden=win||save.deck>=S.lv.spec.spots||wallet()<c;$('endC').textContent=`Build an upper bay for ${c} points`;
     S.rewind=win?0:rewind(S.lv,S.moves,S.spots.length)||1;if(!win)$('endP').textContent+=` You could still win ${buses(S.rewind)} ago.`;
     $('endA').textContent=win?'Play again':'Rewind '+buses(S.rewind);$('endB').textContent=win?'Next level':'Try again';
@@ -789,6 +906,7 @@ function rider(q,set,c,k){
   else KINDS[KINDS[set]?set:MIX[k]](q,C,k);
 }
 function person(x,y,c,k,ph,z=1,rot=0){           // riders stay upright and hop along
+  c=paint(c);
   const s=sprite('r'+c+'_'+k,24,30,q=>{q.translate(0,2);rider(q,save.riders,c,k)}),h=calm?0:Math.sin(ph*9);
   if(!rot)el(g,x,y+8.4*z,5.4*z,1.9*z,'#26304a30');
   put(s,x,y-Math.abs(h)*2*z,rot+h*.07,z);
@@ -796,9 +914,36 @@ function person(x,y,c,k,ph,z=1,rot=0){           // riders stay upright and hop 
 function row4(q,c,ph,z=RZ){                       // back riders first, so nearer ones overlap them
   const p=[];for(let k=0;k<4;k++){const o=(k-1.5)*PITCH*lerp(.55,1,clamp((z-PIPEK)/(RZ-PIPEK),0,1));p.push([q.x-Math.sin(q.a)*o,q.y+Math.cos(q.a)*o,k])}
   p.sort((a,b)=>a[1]-b[1]);for(const [x,y,k] of p)person(x,y,c,k,ph+k*.09,z);
+  if(S.lv.spec.mixed){
+    const r=8*z;
+    el(g,q.x,q.y,r,r,'#26304a');
+    symbol(g,mode(S.lv,c),q.x,q.y,r*1.65,'white');
+  }
+}
+// The same silhouette marks each group of four, its vehicle and its bay.
+function symbol(c,type,x,y,size,ink){
+  c.save();c.translate(x,y);c.scale(size/24,size/24);c.fillStyle=ink;
+  const path=symbol.paths??=[
+    'M-9 -8 Q-9 -11 -6 -11 H6 Q9 -11 9 -8 V8 H7 V11 H3 V8 H-3 V11 H-7 V8 H-9 Z M-6 -7 V0 H6 V-7 Z M-6 3 V5 H-3 V3 Z M3 3 V5 H6 V3 Z',
+    'M-2 -11 H2 V-8 H7 V-2 L4 -3 V-5 H-4 V-3 L-7 -2 V-8 H-2 Z M-11 2 L0 -2 L11 2 L7 9 H-7 Z',
+    'M-2 -9 Q0 -14 2 -9 L2 -3 L11 3 V6 L2 2 L2 7 L5 10 V11 L0 10 L-5 11 V10 L-2 7 L-2 2 L-11 6 V3 L-2 -3 Z'
+  ].map(d=>new Path2D(d));
+  c.fill(path[type],'evenodd');c.restore();
 }
 function busArt(c,b){
-  const l=len(b),[m,d,h]=COL[b.color],x=-l/2,y=-BW/2;
+  const l=len(b),[m,d,h]=COL[paint(b.color)],x=-l/2,y=-BW/2;
+  const type=mode(S.lv,b.color);
+  if(type){
+    const hull=new Path2D(type===1?
+      'M-20 -12 H4 Q15 -10 21 0 Q15 10 4 12 H-20 Z':
+      'M-20 -10 L-14 -10 L-10 -6 H-5 L-10 -16 H-3 L8 -6 Q20 -6 21 0 Q20 6 8 6 L-3 16 H-10 L-5 6 H-10 L-14 10 H-20 Z');
+    c.scale(l/42,1);c.lineJoin='round';c.strokeStyle=d;c.lineWidth=2;
+    c.fillStyle=m;c.stroke(hull);c.fill(hull);
+    c.fillStyle='#22304f';rr(c,10,-4,5,8,2);c.fill();
+    c.fillStyle='#b7edff';rr(c,11,-3,2,5,1);c.fill();
+    if(type===1){c.strokeStyle=h;c.lineWidth=2;rr(c,-17,-9,25,18,4);c.stroke()}
+    return;
+  }
   c.fillStyle='#26304a55';rr(c,x+1,y+3,l,BW,7);c.fill();
   c.fillStyle='#26304a';for(const wx of(b.long?[-26,24]:[-11,9]))for(const wy of[y-1.2,-y-1.8]){rr(c,wx-5,wy,10,3,1);c.fill()}
   c.fillStyle=d;rr(c,x,y,l,BW,7);c.fill();
@@ -814,15 +959,15 @@ function drawBus(b){
   if(b.bump){const u=b.bump,t=u.t<.5?ease(u.t*2):ease(2-u.t*2);x+=Math.cos(a)*u.d*t;y+=Math.sin(a)*u.d*t}
   if(b.jig)a+=Math.sin(b.jig*22)*.05*b.jig;
   if(b.pop<1){const t=(1-ease(Math.max(0,b.pop)))*(len(b)+8);x-=Math.cos(a)*t;y-=Math.sin(a)*t}
-  const l=len(b),s=sprite('b'+b.color+(b.long?'L':'S'),l+12,BW+14,c=>busArt(c,b));
+  const l=len(b),s=sprite('b'+mode(S.lv,b.color)+'_'+paint(b.color)+(b.long?'L':'S'),l+12,BW+14,c=>busArt(c,b));
   g.save();
   if(b.pop<1){const T=S.lv.tunnels[b.tun],[ux,uy]=DIR[T.h];g.beginPath();const r=box(T.x+ux*80,T.y+uy*80,T.h,122,60),e=r.l*Math.abs(r.ux)+r.w*Math.abs(r.uy),f=r.l*Math.abs(r.uy)+r.w*Math.abs(r.ux);g.rect(r.x-e,r.y-f,e*2,f*2);g.clip()}
-  const k=lift(b);
-  if(k>1.02){g.fillStyle='#26304a40';g.save();g.translate(x+(k-1)*40,y+(k-1)*60);g.rotate(a);rr(g,-l/2,-BW/2,l,BW,7);g.fill();g.restore()}
+  const k=lift(b)*(b.st==='yard'?1.035:1);
+  if(k>1.04){g.fillStyle='#26304a40';g.save();g.translate(x+(k-1)*40,y+(k-1)*60);g.rotate(a);rr(g,-l/2,-BW/2,l,BW,7);g.fill();g.restore()}
   put(s,x,y,a,k);
   g.translate(x,y);g.rotate(a);g.scale(k,k);
   if(b.st==='park'||b.st==='leave'){             // roof off: 4 seats to a row
-    g.fillStyle=COL[b.color][1];rr(g,LIDX(b),-BW/2+3.5,LIDW(b),BW-8,4);g.fill();
+    g.fillStyle=COL[paint(b.color)][1];rr(g,LIDX(b),-BW/2+3.5,LIDW(b),BW-8,4);g.fill();
     const n=ROWS(b);
     for(let r=0;r<n;r++)for(let k=0;k<4;k++){
       const i=r*4+k,cw=LIDW(b)/(n*4/3),sx=LIDX(b)+LIDW(b)-cw*((i/3|0)+.5),sy=(i%3-1)*6.4-.5;
@@ -830,8 +975,8 @@ function drawBus(b){
       else{g.fillStyle='#ffffff55';g.beginPath();g.arc(sx,sy,1.7,0,TAU);g.fill()}
     }
   }else{                                          // roof arrow
-    const e=b.long?22:11,m=-3.5;
-    g.strokeStyle='#fff';g.lineWidth=4.6;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(m-e,-.8);g.lineTo(m+e,-.8);g.moveTo(m+e-6.5,-7.2);g.lineTo(m+e,-.8);g.lineTo(m+e-6.5,5.6);g.stroke();
+    const e=b.long?22:10,m=-3.5;
+    g.strokeStyle='#fff';g.lineWidth=5.1;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(m-e,-.8);g.lineTo(m+e,-.8);g.moveTo(m+e-6.5,-7.2);g.lineTo(m+e,-.8);g.lineTo(m+e-6.5,5.6);g.stroke();
   }
   if(S.hint===b.id&&b.st==='yard'){const z=calm?1:.5+.5*Math.sin(performance.now()/160);g.strokeStyle='#26304a';g.lineWidth=9;rr(g,-l/2-4-z*3,-BW/2-4-z*3,l+8+z*6,BW+7+z*6,11);g.stroke();g.strokeStyle='#ffe14d';g.lineWidth=5.5;g.stroke()}
   if(sel===b.id&&b.st==='yard'){g.strokeStyle='#fff';g.lineWidth=3;rr(g,-l/2-4,-BW/2-4,l+8,BW+7,10);g.stroke()}
@@ -879,13 +1024,18 @@ function paintGround(){
   for(let i=0;i<N;i++){
     let x=bay(i,N,0),l=x-bw/2+2,w=bw-4;
     c.fillStyle='#747c9c';rr(c,l,287,w,94,6);c.fill();c.strokeStyle='#fff';c.lineWidth=2.6;c.beginPath();c.moveTo(l,382);c.lineTo(l,287);c.lineTo(l+w,287);c.lineTo(l+w,382);c.stroke();
-    c.fillStyle='#ffffff88';c.font="800 26px 'Baloo 2',sans-serif";c.fillText('P',x,336);
+    c.fillStyle='#ffffff88';c.font="800 26px 'Baloo 2',sans-serif";if(S.lv.spec.mixed){
+      const type=bayMode(S.lv,i);
+      symbol(c,type,x,328,29,'#fff');
+      c.font="800 13px 'Baloo 2',sans-serif";c.fillStyle='#fff';c.fillText(TRIP[type],x,354,37);
+    }else c.fillText('P',x,336);
+    if(sprint)continue;
     x=bay(i,N,1);l=x-bw/2+1;w=bw-2;
     if(i<save.deck){                             // built: a raised steel deck with its ramp
       c.fillStyle='#26304a66';rr(c,l+4,290,w,102,5);c.fill();
       c.fillStyle='#2f9e94';rr(c,l,283,w,102,5);c.fill();c.fillStyle='#54c9bd';rr(c,l+2.5,285,w-5,88,4);c.fill();
       c.fillStyle='#d8fff9';for(let k=0;k<4;k++)c.fillRect(l+5,375.5+k*2.4,w-10,1.1);
-      c.fillStyle='#ffffffcc';c.fillText('2',x,330);
+      c.fillStyle='#ffffffcc';if(S.lv.spec.mixed)symbol(c,bayMode(S.lv,i),x,330,27,'#fff');else c.fillText('2',x,330);
     }else{c.strokeStyle='#ffffff70';c.lineWidth=2;c.setLineDash([5,5]);rr(c,l+2,289,w-4,90,6);c.stroke();c.setLineDash([]);
       if(i===save.deck){c.strokeStyle='#ffffffcc';c.lineWidth=4;c.beginPath();c.moveTo(x-8,324);c.lineTo(x+8,324);c.moveTo(x,316);c.lineTo(x,332);c.stroke();c.fillStyle='#fff';c.font="800 14px 'Baloo 2',sans-serif";c.fillText(DECK(i),x,348)}}
   }
@@ -900,7 +1050,7 @@ function drawTunnel(T){
   g.fillStyle='#1b2238';rr(g,14,-17,8,34,[3,0,0,3]);g.fill();
   g.rotate(-T.h*TAU/8);
   const nx=T.ids.filter(i=>!S.gone.has(i))[1];
-  g.fillStyle=nx!=null?COL[S.bus[nx].color][0]:'#fffaf0';g.beginPath();g.arc(-DIR[T.h][0]*3,-DIR[T.h][1]*3,12,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();
+  g.fillStyle=nx!=null?COL[paint(S.bus[nx].color)][0]:'#fffaf0';g.beginPath();g.arc(-DIR[T.h][0]*3,-DIR[T.h][1]*3,12,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();
   g.fillStyle=nx!=null?'#fff':'#26304a';g.font="800 16px 'Baloo 2',sans-serif";g.textAlign='center';g.textBaseline='middle';
   if(nx!=null){g.strokeStyle='#26304a';g.lineWidth=3;g.lineJoin='round';g.strokeText(hidden,-DIR[T.h][0]*3,1-DIR[T.h][1]*3)}
   g.fillText(hidden,-DIR[T.h][0]*3,1-DIR[T.h][1]*3);g.restore();
@@ -949,7 +1099,7 @@ cv.addEventListener('pointerdown',e=>{
   if(best>=0){
     if(lifting){if(wallet()>=AIR&&send(best,true)){save.pts-=AIR;store()}lifting=false;money()}
     else send(best);
-  }else if(save.deck<S.lv.spec.spots&&Math.abs(x-bay(save.deck,S.lv.spec.spots,1))<20&&y>286&&y<384){
+  }else if(!sprint&&save.deck<S.lv.spec.spots&&Math.abs(x-bay(save.deck,S.lv.spec.spots,1))<20&&y>286&&y<384){
     if(wallet()<DECK(save.deck))say(`An upper bay costs ${DECK(save.deck)} points. You have ${wallet()}.`);else buildDeck();
   }
 });
@@ -967,10 +1117,10 @@ $('bFast').onclick=e=>{fast=!fast;e.currentTarget.setAttribute('aria-pressed',fa
 $('pDeck').onclick=$('endC').onclick=()=>{wake();buildDeck()};
 $('pFill').onclick=()=>{
   wake();const b=S.spots.map(s=>s.bus).filter(b=>b&&b.st==='park'&&b.need).sort((a,b)=>b.need-a.need)[0];
-  if(!b)return say('Park a bus first, then fill it.');
+  if(!b)return say('Park a vehicle first, then fill it.');
   if(wallet()<FILL)return;save.pts-=FILL;revive();fillBus(b.id);store();money();
 };
-$('pAir').onclick=()=>{wake();if(S.spots.every(s=>s.bus||s.cone>0))return say('Airlift needs an empty parking spot.');lifting=!lifting;money();if(lifting)say('Tap any bus, even a blocked one.')};
+$('pAir').onclick=()=>{wake();if(S.spots.every(s=>s.bus||s.cone>0))return say('Airlift needs an empty parking spot.');lifting=!lifting;money();if(lifting)say('Tap any vehicle, even a blocked one.')};
 const snd=()=>{$('bSound').setAttribute('aria-pressed',!!save.sound);$('bSound').textContent=save.sound?'Sound is on':'Sound is off'};snd();
 /* ---------- hint ---------- */
 const spotNow=()=>({gone:S.gone,park:S.spots.map(s=>s.bus).filter(b=>b&&b.need>0).sort((a,b)=>a.order-b.order).map(b=>({c:b.color,n:b.need})),
@@ -978,17 +1128,17 @@ const spotNow=()=>({gone:S.gone,park:S.spots.map(s=>s.bus).filter(b=>b&&b.need>0
 const buses=k=>k===1?'1 move':k+' moves',back=k=>start(S.n,S.moves.slice(0,-k),S.marks);
 $('bHint').onclick=()=>{
   wake();if(S.over||VS)return;
-  if(S.hint>=0)return say('Send the glowing bus.');
+  if(S.hint>=0)return say('Send the glowing vehicle.');
   const o=exact(S.lv,spotNow());
   if(o.win&&!o.moves.length)return say('Nothing left to send. Just wait for everyone to board.');
   if(o.win){
     if(save.hints.c&&wallet()<HINT)return say(`Another hint costs ${HINT} points. You have ${wallet()}.`);
     if(save.hints.c)save.pts-=HINT;save.hints.c++;S.hint=o.moves[0];store();money();beep(880,.12,'triangle',.08);beep(1175,.2,'triangle',.08,.09);
-    return say(S.spots.some(s=>!s.bus)?'Send the glowing bus.':'Wait for a spot, then send the glowing bus.',2600);
+    return say(S.spots.some(s=>!s.bus)?'Send the glowing vehicle.':'Wait for a spot, then send the glowing vehicle.',2600);
   }
   if(o.win===null)return say('This one is too tangled to be sure about.');
   const k=rewind(S.lv,S.moves,S.spots.length);
-  $('lostP').textContent=`Every option from here ends in gridlock. ${k?`You could still win ${buses(k)} ago. `:''}An upper bay, a filled bus or an airlift might also save it.`;
+  $('lostP').textContent=`Every option from here ends in gridlock. ${k?`You could still win ${buses(k)} ago. `:''}An upper bay, a filled vehicle or an airlift might also save it.`;
   $('lostGo').textContent=`Rewind ${buses(k)}`;$('lostGo').hidden=!k;$('lostGo').onclick=()=>{$('lost').hidden=true;back(k)};
   $('lost').hidden=false;(k?$('lostGo'):$('lostX')).focus();
 };
@@ -999,7 +1149,7 @@ const ICON={
   loop:'<ellipse cx="26" cy="26" rx="17" ry="14" fill="none" stroke="#b98a5a" stroke-width="13"/><ellipse cx="26" cy="26" rx="17" ry="14" fill="none" stroke="#fdf0d8" stroke-width="9"/><g fill="#2b7bf0"><circle cx="9" cy="26" r="3.6"/><circle cx="43" cy="26" r="3.6"/><circle cx="26" cy="12" r="3.6"/><circle cx="26" cy="40" r="3.6"/></g>',
   tidy:'<path d="M0 16h52v20H0z" fill="#3a6f9e"/><path d="M0 18h52v16H0z" fill="#cfe8f7"/><g fill="#e93f3b"><circle cx="7" cy="26" r="5"/><circle cx="17" cy="26" r="5"/></g><g fill="#8646d6"><circle cx="29" cy="26" r="5"/><circle cx="39" cy="26" r="5"/><circle cx="49" cy="26" r="5"/></g>',
   clock:'<circle cx="26" cy="28" r="15" fill="#26304a"/><circle cx="26" cy="28" r="12" fill="#fff"/><path d="M22 7h8v6h-8z" fill="#26304a"/><path d="M26 28v-8M26 28l6 4" stroke="#e93f3b" stroke-width="3" stroke-linecap="round"/>'};
-const GOODS=[['deck','Upper bay','One more parking spot, on a second layer.'],['loop','Bigger loop','The loop holds 6 more rows, so more colours are in reach.'],['tidy','Friendly crowd','Riders arrive in big groups that match buses you can reach.'],['clock','Combo clock','Combos last twice as long.']];
+const GOODS=[['deck','Upper bay','Adds a spot above the next bay for the same transport.'],['loop','Bigger loop','The loop holds 6 more rows, so more colours are in reach.'],['tidy','Friendly crowd','Riders arrive in big groups that match vehicles you can reach.'],['clock','Combo clock','Combos last twice as long.']];
 function shop(){
   const next=S.over==='win',lv=S.n+(next?2:1),early=next||!S.moves.length,w=wallet();
   $('shopP').textContent=next?`Get ready for level ${lv}. Boosts last for that level.`:`Boosts for level ${lv}. They last until you finish it.`;
@@ -1057,13 +1207,15 @@ $('pic').onchange=async e=>{
 };
 $('wearX').onclick=()=>$('wear').hidden=true;loadPics();
 $('bSound').onclick=()=>{save.sound=!save.sound;snd();store();wake()};
-$('endA').onclick=()=>VS?vsLeave():S.over==='win'?start(S.n):back(S.rewind||1);
-$('endB').onclick=()=>VS?vsAgain():start(S.over==='win'?S.n+1:S.n);
+$('endA').onclick=()=>sprint?leaveTrial():VS?vsLeave():S.over==='win'?start(S.n):back(S.rewind||1);
+$('endB').onclick=()=>sprint?startTrial(sprint.minutes):VS?vsAgain():start(S.over==='win'?S.n+1:S.n);
 $('bLevels').onclick=()=>{
-  const last=Math.max(LEVELS.length,S.n+1,...save.done.map(d=>d+2));
+  $('times').innerHTML=[1,2,3].map(m=>`<button class="main" data-minutes="${m}">${m} min<small>Best ${save.records?.[m]||0}</small></button>`).join('');
+  const last=Math.max(LEVEL_COUNT,S.n+1,...save.done.map(d=>d+2));
   $('grid').innerHTML=Array.from({length:last},(_,i)=>`<button data-n="${i}" aria-label="Level ${i+1}" class="${i===S.n?'now':save.done.includes(i)?'done':''}">${i+1}</button>`).join('');
-  $('pick').hidden=false;$('grid').querySelector('.now')?.focus();
+  $('pick').hidden=false;$('grid').querySelector('.now')?.focus({preventScroll:true});$('pick').firstElementChild.scrollTop=0;
 };
+$('mixedStart').onclick=()=> $('grid').querySelector('[data-n="24"]').click();
 $('grid').onclick=e=>{const b=e.target.closest('button');if(b){$('pick').hidden=true;$('end').hidden=true;start(+b.dataset.n)}};
 $('pickX').onclick=()=>$('pick').hidden=true;
 
@@ -1148,7 +1300,7 @@ const read=p=>{const q=p?.presence?.bus;return q&&typeof q==='object'?q:{}},name
 function publish(st){
   if(!room)return;const m={name:save.nick,st:'here'};
   if(VS&&!VS.bot)Object.assign(m,{st:'play',to:VS.peer,seed:VS.seed,log:VS.log,left:S.total-S.aboard,total:S.total,n:S.spots.length,bays:S.spots.filter(s=>s.bus).map(s=>s.bus.color),grid:S.grid!=null,over:S.over||'',secs:Math.round(VS.t*10)/10});
-  else if(VS)m.st='busy';
+  else if(VS||sprint)m.st='busy';
   else if(asking)Object.assign(m,{st:'ask',to:asking.peer,seed:asking.seed});
   if(st)Object.assign(m,st);
   room.presence({bus:m}).catch(()=>{});
@@ -1168,6 +1320,7 @@ function foes(){
 }
 const seedOk=n=>Number.isInteger(n)&&n>0&&n<2e6;
 function heard(){
+  if(sprint)return;
   const ps=room.peers(),me=ps.find(p=>p.sameTab)?.peer;if(!me)return;
   if(VS&&!VS.bot){
     const p=ps.find(p=>p.peer===VS.peer),q=read(p);
@@ -1203,7 +1356,9 @@ $('askNo').onclick=()=>{$('ask').hidden=true;if(askedBy)publish({st:'no',to:aske
 /* ---------- run ---------- */
 let last=0;
 function frame(t){
-  const dt=Math.min(VS?.25:.05,(t-last)/1000||0)*(fast&&!VS?2:1);last=t;if(VS)vsTick(dt);
+  if(sprint&&!S.over)trialClock();
+  const dt=Math.min(VS?.25:.05,(t-last)/1000||0)*(sprint?3:fast&&!VS?2:1);last=t;if(VS)vsTick(dt);
+  if(sprint&&S.over){if(vw)draw();requestAnimationFrame(frame);return}
   if(VS||$('pick').hidden&&$('wear').hidden&&$('shop').hidden&&$('duel').hidden&&$('ask').hidden&&$('lost').hidden)for(let k=Math.ceil(dt*70);k>0;k--)step(dt/Math.ceil(dt*70));
   if(vw)draw();requestAnimationFrame(frame);
 }
@@ -1211,11 +1366,11 @@ function boot(d){
   if(d&&Number.isInteger(d.at)){save.at=d.at;save.moves=d.moves||[];save.marks=d.marks||[]}
   start(save.at||0,save.moves||[],save.marks||[]);resize();
   document.fonts?.ready.then(()=>ground=null);
-  window.game={get VS(){return VS},vsStart,vsHurt,vsLeave,S,send,start,step,draw,save,money,calmNow};
+  window.game={get VS(){return VS},vsStart,vsHurt,vsLeave,S,send,start,step,draw,get save(){return save},money,calmNow};
   requestAnimationFrame(frame);
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>{const q=VS?.back||save;return{at:q.at,moves:q.moves,marks:q.marks}});
+hot?.snapshot?.(()=>{const q=sprint?.back||VS?.back||save;return{at:q.at,moves:q.moves,marks:q.marks}});
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
 </script>

@@ -2,6 +2,18 @@
 
 A bus parking puzzle game that installs on a phone from a link. No App Store needed.
 
+## Play
+
+Open the level grid to pick a map or a 1, 2 or 3 minute time trial.
+Levels 25–42 add city buses, island boats and flights. Match the colour and
+transport symbol on each group of riders. Each vehicle needs a free bay of
+its own type. Upper bays take the same type as the bay below.
+
+Time trials use short mixed maps and faster boarding. Each cleared map
+scores one point. Gridlock skips the map and the clock keeps running.
+Best scores are saved separately for each duration on this device.
+Exit returns you to your regular level.
+
 ## Put it on an iPhone
 
 1. Open the game's link in Safari.
