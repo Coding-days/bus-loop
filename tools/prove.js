@@ -1,12 +1,17 @@
-const fs=require('fs');const E=new Function(fs.readFileSync(__dirname+'/../index.html','utf8').match(/<script id="engine">([\s\S]*?)<\/script>/)[1]+';return{after,LEVELS,LEVEL_COUNT,mixedLevel,levelAt,exact,playout,rngOf,vsLevel,friendly,ROWS,movable}')();
+const fs=require('fs');const E=new Function(fs.readFileSync(__dirname+'/../index.html','utf8').match(/<script id="engine">([\s\S]*?)<\/script>/)[1]+';return{after,LEVELS,PER_MODE,trialLevel,LEVEL_COUNT,mixedLevel,levelAt,exact,playout,rngOf,vsLevel,friendly,ROWS,movable}')();
 let bad=0,mx=0,mt=0;const run=(name,lv)=>{const t=Date.now(),o=E.exact(lv,null,2e6);mx=Math.max(mx,o.nodes);mt=Math.max(mt,Date.now()-t);if(o.win!==true){process.exitCode=1;bad++;console.log(name,o.win,o.nodes)}return o};
-for(let n=0;n<E.LEVEL_COUNT;n++){const o=run('level '+(n+1),E.levelAt(n));console.log('L'+(n+1),o.win,'positions searched',o.nodes)}
+const layouts=new Set();
+for(let n=0;n<E.LEVEL_COUNT;n++){
+  const lv=E.levelAt(n),layout=JSON.stringify([lv.spec.shape,lv.buses,lv.queue]);
+  if(layouts.has(layout)||!!lv.spec.mixed!==(n>=E.PER_MODE))throw Error('Duplicate layout or wrong mode '+n);
+  layouts.add(layout);
+  const o=run('level '+(n+1),lv);console.log('L'+(n+1),o.win,'positions searched',o.nodes)}
 console.log('levels: bad',bad,'most positions',mx,'slowest ms',mt);bad=mx=mt=0;
 for(let n=E.LEVEL_COUNT;n<E.LEVEL_COUNT+200;n++)run('remix '+(n+1),E.levelAt(n));console.log('200 remixes: bad',bad,'most',mx,'ms',mt);bad=mx=mt=0;
 for(let n=0;n<E.LEVEL_COUNT;n++)for(const td of[0,1])for(const add of[0,6]){const lv=E.levelAt(n);if(td)lv.queue=E.friendly(lv);lv.spec={...lv.spec,cap:lv.spec.cap+add};run(`boost ${n+1} ${td} ${add}`,lv)}
 console.log('boosted: bad',bad,'most',mx,'ms',mt);bad=mx=mt=0;
-for(let i=0;i<300;i++)run('trial '+i,E.mixedLevel(i,true));
-console.log('300 time trials: bad',bad,'most',mx,'ms',mt);bad=mx=mt=0;
+for(const mixed of [false,true])for(let i=0;i<300;i++)run('trial '+mixed+' '+i,E.trialLevel(i,mixed));
+console.log('600 time trials: bad',bad,'most',mx,'ms',mt);bad=mx=mt=0;
 for(let s=1;s<=1500;s++)run('versus '+s,E.vsLevel(s));console.log('1500 versus boards: bad',bad,'most',mx,'ms',mt);
 // positions part-way through careless play: how fast is a certain answer?
 const R=E.rngOf(3);let yes=0,no=0,unk=0,T=[];
@@ -34,6 +39,6 @@ function checkTrips(lv){
   const end=E.after(lv,moves,4);
   if(end.gone.size!==lv.buses.length||end.park.length||end.queue.length||end.loop.some(Boolean))throw Error('Unfinished trip');
 }
-for(let i=E.LEVELS.length;i<E.LEVEL_COUNT;i++)checkTrips(E.levelAt(i));
+for(let i=E.PER_MODE;i<E.LEVEL_COUNT;i++)checkTrips(E.levelAt(i));
 for(let i=0;i<100;i++)checkTrips(E.mixedLevel(i,true));
 console.log('Mixed routes and dedicated bays verified');

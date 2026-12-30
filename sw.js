@@ -1,6 +1,6 @@
 /* Keeps an offline copy of the game. VERSION is written by tools/release.js: when it changes, phones
    download the new version in the background and show "Update available". */
-const VERSION = '2026-12-30-e249862';
+const VERSION = '2026-12-30-db9d3f9';
 const CACHE = 'busloop-' + VERSION;
 const FILES = ['./', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/baloo-2-latin-600-normal.woff2', 'fonts/baloo-2-latin-800-normal.woff2'];

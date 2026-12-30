@@ -75,7 +75,17 @@ h2{font-size:34px;line-height:1.05;font-weight:800;margin:0 0 6px}
 .card p{margin:0 0 16px}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 130px}
 .main{background:var(--go);color:#fff;box-shadow:0 3px 0 #164fa6}
-#mixedStart{width:100%;margin-bottom:15px;background:#ffcf33;box-shadow:0 3px 0 #c79a10;font-weight:800}
+#modes{display:flex;gap:8px;margin:14px 0}
+#modes button{flex:1;padding:9px 2px;font-size:19px;font-weight:800;line-height:1.2}
+#modes small{display:block;font-size:14px;margin-top:4px}
+#modes [aria-pressed=true]{background:var(--go);color:#fff;box-shadow:0 3px 0 #164fa6}
+#pick .card{padding:18px}
+#pick h3{margin:12px 0 6px}
+#pick p{font-size:15px;line-height:1.25;margin-bottom:12px}
+#times button{background:#ffcf33;color:var(--ink);box-shadow:0 3px 0 #c79a10}
+#pickX{padding:0 12px}
+#remix{margin:0 0 14px;width:100%}
+@media(max-width:370px){header{gap:4px}h1{font-size:17px;margin-left:0}#grid{gap:6px!important}}
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 16px}
 #grid button{padding:0;font-size:19px;font-weight:800}
 #grid .done{background:#ffcf33;box-shadow:0 3px 0 #c79a10}
@@ -114,13 +124,21 @@ h3{font-size:20px;line-height:1.1;margin:20px 0 4px}.line{display:flex;gap:8px;m
   <div id="hint" role="status"></div>
   <button id="bHint" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M8.6 15.2A6.8 6.8 0 1 1 15.4 15.2Q15 16 15 18H9q0-2-.4-2.8z"/></svg><span id="hintC"></span></button>
   <div class="veil" id="end" hidden><div class="card" role="dialog" aria-labelledby="endT"><h2 id="endT"></h2><p id="endP"></p><button id="endC"></button><button id="endS">Visit the shop</button><div class="row"><button id="endA"></button><button id="endB" class="main"></button></div></div></div>
-  <div class="veil" id="pick" hidden><div class="card" role="dialog" aria-labelledby="pickT"><h2 id="pickT">Play</h2><h3>Time trial</h3>
-    <p>Clear as many maps as you can. Match each group’s colour and trip. Gridlock skips a map. The clock keeps running.</p>
+  <div class="veil" id="pick" hidden><div class="card" role="dialog" aria-labelledby="pickT"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="pickT">Play</h2><button id="pickX">Back</button></div>
+    <div id="modes" role="group" aria-label="Game mode">
+      <button id="busMode">🚌 Bus only<small></small></button>
+      <button id="mixMode">🚌 ⛴️ ✈️ Mixed<small></small></button>
+    </div>
+    <p id="modeHelp"></p>
+    <h3>Time trial</h3>
+    <p>Clear as many maps as you can. Gridlock skips a map.</p>
     <div class="row" id="times"></div>
     <button id="bVs" class="red" style="width:100%;margin:0 0 14px;font-size:20px;min-height:52px">Versus</button>
-    <h3>Levels</h3>
-    <p>Yellow means complete. Endless remixes follow level 42.</p>
-    <button id="mixedStart">🚌 ⛴️ ✈️ &nbsp; Mixed trips · Level 25</button><div id="grid"></div><div class="row"><button id="bSound" aria-pressed="true"></button><button id="pickX" class="main">Back to the game</button></div></div></div>
+    <h3 id="levelHeading">Levels</h3>
+    <p>Yellow means complete. Blue marks your current level.</p>
+    <div id="grid"></div>
+    <button id="remix" hidden></button>
+    <div class="row"><button id="bSound" aria-pressed="true"></button><button id="backGame" class="main">Back to game</button></div></div></div>
   <div class="veil" id="duel" hidden><div class="card" role="dialog" aria-labelledby="duelT"><h2 id="duelT">Versus</h2>
     <p>Same board, first to empty it wins. Spend points on help for you, or on trouble for them.</p>
     <h3>Against the computer</h3><div class="row" id="cpu"><button data-k="easy">Easy</button><button data-k="medium">Medium</button><button data-k="hard">Hard</button></div>
@@ -295,7 +313,30 @@ const movable=(lv,gone)=>lv.buses.filter(b=>present(lv,gone,b.id)&&!lv.block[b.i
 // In mixed maps a route encodes both ticket colour and transport.
 // Each upper bay serves the same transport as the bay beneath it.
 const SHAPES=['circle','oval','square','egg','bean','peanut','clover','heart'];
-const MIXED_COUNT=18,LEVEL_COUNT=LEVELS.length+MIXED_COUNT;
+// Stable IDs 0–49 for buses, 50–99 for mixed trips, then legacy remixes.
+const PER_MODE=50,LEVEL_COUNT=2*PER_MODE;
+const isMixed=n=>n>=PER_MODE&&n<LEVEL_COUNT;
+const numberOf=n=>n>=LEVEL_COUNT?n-LEVEL_COUNT+1:n%PER_MODE+1;
+const levelName=n=>(n>=LEVEL_COUNT?'Remix ':isMixed(n)?'Mix ':'Bus ')+numberOf(n);
+const nextLevel=n=>n===PER_MODE-1?LEVEL_COUNT:n===LEVEL_COUNT-1?PER_MODE:n+1;
+const BUS_SEEDS=[20131, 20015, 20051, 20293, 20210, 20126, 20192, 20323, 20279, 20220, 20332, 20042, 20050, 20299, 20289, 20232, 20151, 20011, 20183, 20239, 20321, 20313, 20191, 20179, 20230, 20047];
+const TRIP_SEEDS=[32163, 32143, 32027, 32024, 32048, 32172, 32089, 32181, 32205, 32127, 32070, 32104, 32046, 32044, 32161, 32140, 32170, 32188, 32018, 32153, 32168, 32160, 32152, 32088, 32195, 32025, 32112, 32148, 32062, 32141, 32185, 32207];
+function extraLevel(seed,mixed){
+  const stage=seed%4;
+  const spec={mixed,shape:SHAPES[Math.floor(seed/4)%8],cap:(mixed?23:22)-stage*2,spots:4,
+    cols:mixed?9:8,n:(mixed?22:27)+stage+seed%5,
+    tun:stage===3?[5,6]:stage===2?[7]:stage?[4]:[],diag:1,
+    open:mixed?5:2,clump:3,mix:mixed?18:0,seed};
+  const lv=generate(spec),R=rngOf(seed+73);
+  // Scatter some later groups into the opening to create misleading choices.
+  for(let i=0;i<(mixed?8:4);i++){
+    const a=Math.floor(R()*spec.cap),b=Math.floor(R()*lv.queue.length);
+    if(!mixed){const group=lv.queue.splice(b,10);lv.queue.splice(a,0,...group);continue}
+    [lv.queue[a],lv.queue[b]]=[lv.queue[b],lv.queue[a]];
+  }
+  return lv;
+}
+
 const mode=(lv,c)=>lv.spec.mixed?c%3:0;
 const bayMode=(lv,i)=>mode(lv,i%lv.spec.spots);
 function hasBay(lv,spots,park,c){
@@ -306,7 +347,12 @@ function hasBay(lv,spots,park,c){
   for(const route of park)if(mode(lv,route)===type)free--;
   return free>0;
 }
+function trialLevel(i,mixed){
+  if(mixed)return mixedLevel(i,true);
+  return generate({shape:SHAPES[i%8],cap:18,spots:4,cols:4,n:6+i%4,tun:[],diag:1,open:2,clump:1,mix:0,seed:73+i*31});
+}
 function mixedLevel(i,timed=false){
+  if(!timed&&i>=18)return extraLevel(TRIP_SEEDS[i-18],true);
   const tier=timed?0:Math.floor(i/6);
   const spec={mixed:true,shape:SHAPES[i%8],cap:timed?18:26-tier*2,spots:4,
     cols:timed||!tier?6:9,n:timed?6+i%4:12+tier*5+i%6,
@@ -425,8 +471,9 @@ function rewind(lv,moves,spots){                 // fewest taps to take back unt
 }
 function levelAt(n){                             // 0-based; past the list, make a new solvable one
   if(n<LEVELS.length)return generate(LEVELS[n]);
-  if(n<LEVEL_COUNT)return mixedLevel(n-LEVELS.length);
-  n-=MIXED_COUNT; // retain the original remix seeds
+  if(n<PER_MODE)return extraLevel(BUS_SEEDS[n-LEVELS.length],false);
+  if(isMixed(n))return mixedLevel(n-PER_MODE);
+  n-=LEVEL_COUNT-LEVELS.length; // retain the original remix seeds
   // a tuned hard level, mirrored and recoloured, so it is still known to be winnable
   const k=n-LEVELS.length,base=LEVELS[9+(k*7)%15],lv=generate(base),R=rngOf(n),pal=[...Array(8).keys()].sort((a,b)=>a-b);
   for(let i=7;i;i--){const j=Math.floor(R()*(i+1));[pal[i],pal[j]]=[pal[j],pal[i]]}
@@ -545,12 +592,14 @@ const lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),ease=t=>t
 const COMBO_GAP=.8,MAX_MULT=5;
 let save={hints:{n:0,c:0},nick:'',boost:[],riders:'mix',emoji:[],pics:[],pts:0,deck:0,at:0,done:[],moves:[],sound:true};
 try{Object.assign(save,JSON.parse(localStorage.getItem('busloop')||'{}'))}catch(e){}
-if(!save.mixedMaps){
-  const migrate=n=>n>=LEVELS.length?n+MIXED_COUNT:n;
+// Older installs had either 24 bus maps or 24 bus + 18 mixed maps before remixes.
+if(!save.splitModes){
+  const remixStart=save.mixedMaps?42:24;
+  const migrate=n=>n<24?n:n<remixStart?PER_MODE+n-24:LEVEL_COUNT+n-remixStart;
   save.done=save.done.map(migrate);
-  if(save.at>LEVELS.length||save.moves.length||save.deck||save.boost.length)save.at=migrate(save.at);
+  save.at=migrate(save.at);
   save.hints.n=migrate(save.hints.n);
-  save.mixedMaps=true;
+  save.splitModes=true;
 }
 let sprint=null;
 let VS=null;                                     // the match being played, if any
@@ -642,7 +691,7 @@ function start(n,moves=[],marks=[]){
     if(save.deck)save.pts+=DECK(--save.deck);else save.pts+=BOOST[save.boost.pop()];
   }
   const has=k=>save.boost.includes(k);
-  const lv=VS?vsLevel(VS.seed):sprint?mixedLevel(sprint.map,true):levelAt(n);
+  const lv=VS?vsLevel(VS.seed):sprint?trialLevel(sprint.map,sprint.mixed):levelAt(n);
   if(has('loop'))lv.spec={...lv.spec,cap:lv.spec.cap+6};
   if(has('tidy'))lv.queue=friendly(lv);
   const sp=lv.spec;
@@ -668,7 +717,7 @@ function start(n,moves=[],marks=[]){
   if(!VS&&save.hints.n!==n)save.hints={n,c:0};S.hint=-1;
   save.at=n;save.moves=S.moves;save.marks=S.marks;store();money();
   $('end').hidden=true;sel=-1;ground=null;
-  document.body.classList.toggle('vs',!!VS);$('ptsL').textContent=VS?'points':'Shop';$('title').textContent='Level '+(n+1);$('bUndo').disabled=!S.moves.length;
+  document.body.classList.toggle('vs',!!VS);$('ptsL').textContent=VS?'points':'Shop';$('title').textContent=levelName(n);$('bUndo').disabled=!S.moves.length;
   const tip={0:'Tap a bus to drive it up. Riders only board a bus of their own colour.',1:'A bus drives the way its arrow points. Move whatever blocks it first.',2:'Short buses hold 12 riders, long ones hold 24.',3:'Diagonal buses follow their arrows too.',5:'The tunnel holds more buses. The next rolls out when its exit is free.',4:'Load several buses at once to chain a combo and earn more points.',6:'Look along the pipe to see which colours come next.',7:'Parking tight? Points can be spent right away on an upper bay.'}[n];
   if(sprint){$('hint').classList.add('off');return}
   if(lv.spec.mixed&&!moves.length)return say('Match colour and trip. City buses, island boats and flights each need their own bay.',4300);
@@ -808,10 +857,12 @@ function step(dt){
 }
 function puff(x,y,n){if(S.quiet||calm)return;for(let i=0;i<n;i++)S.bits.push({x:x+(i-1)*8,y,vx:(i-1)*24,vy:20,t:0,l:.45,c:'#ffffff',r:5,f:1})}
 /* A time trial uses a temporary wallet and one real-time deadline across maps. */
-function startTrial(minutes){
+let pickMixed=false;
+function startTrial(minutes,mixed=pickMixed){
   const back=sprint?.back||save;
-  sprint={back,minutes,map:Math.floor(Math.random()*100000),score:0,until:Date.now()+minutes*60000};
+  sprint={back,minutes,mixed,map:Math.floor(Math.random()*100000),score:0,until:Date.now()+minutes*60000};
   save={...back,pts:0,deck:0,boost:[],moves:[],marks:[],hints:{n:0,c:0}};
+  $('trips').innerHTML=mixed?'<span>🚌 City</span><span>⛴️ Island</span><span>✈️ Flight</span>':'<span>🚌 Bus only · Match by colour</span>';
   document.body.classList.add('timed');
   $('pick').hidden=true;
   start(0);resize();trialClock();publish();cv.focus({preventScroll:true});
@@ -831,11 +882,11 @@ function trialClock(){
   if(t.shown!==t.score){t.shown=t.score;$('clears').textContent=t.score+' cleared'}
   if(seconds||S.over)return;
   S.over='timeout';$('hint').classList.add('off');
-  const best=t.back.records??={};
+  const best=t.back[t.mixed?'records':'busRecords']??={};
   best[t.minutes]=Math.max(best[t.minutes]||0,t.score);
   persist(t.back);
   $('endT').textContent='Time’s up';
-  $('endP').textContent=`You cleared ${t.score} ${t.score===1?'map':'maps'} in ${t.minutes} min. Best for this time limit is ${best[t.minutes]}.`;
+  $('endP').textContent=`You cleared ${t.score} ${t.score===1?'map':'maps'} in ${t.minutes} min. ${t.mixed?'Mixed':'Bus only'} best is ${best[t.minutes]}.`;
   $('endC').hidden=$('endS').hidden=true;
   $('endA').textContent='Back to game';$('endB').textContent='Race again';
   $('end').hidden=false;$('endB').focus();
@@ -855,7 +906,7 @@ function finish(win){
   }
   if(VS)return vsEnd(win?'win':'lose');
   S.over=win?'win':'lose';
-  if(win){if(!save.done.includes(S.n))save.done.push(S.n);save.at=S.n+1;save.moves=[];save.marks=[];save.deck=0;save.boost=[];save.pts+=S.earned;store();[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.1,i*.11))}
+  if(win){if(!save.done.includes(S.n))save.done.push(S.n);save.at=nextLevel(S.n);save.moves=[];save.marks=[];save.deck=0;save.boost=[];save.pts+=S.earned;store();[523,659,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.1,i*.11))}
   else [330,262,196].forEach((f,i)=>beep(f,.28,'triangle',.1,i*.16));
   lifting=false;money();
   const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a.at(-1);
@@ -867,7 +918,7 @@ function finish(win){
       :S.lv.spec.mixed?'No vehicle with a clear path has a matching bay.':`The parked buses need ${list([...new Set(S.spots.filter(s=>s.bus).map(s=>NAME[s.bus.color]))])}, and nobody in the loop is wearing that.`;
     const c=DECK(save.deck);$('endC').hidden=win||save.deck>=S.lv.spec.spots||wallet()<c;$('endC').textContent=`Build an upper bay for ${c} points`;
     S.rewind=win?0:rewind(S.lv,S.moves,S.spots.length)||1;if(!win)$('endP').textContent+=` You could still win ${buses(S.rewind)} ago.`;
-    $('endA').textContent=win?'Play again':'Rewind '+buses(S.rewind);$('endB').textContent=win?'Next level':'Try again';
+    $('endA').textContent=win?'Play again':'Rewind '+buses(S.rewind);$('endB').textContent=win?(S.n===PER_MODE-1?'Play remix':S.n===LEVEL_COUNT-1?'Choose level':'Next level'):'Try again';
     $('endS').hidden=!win;$('end').hidden=false;$('endB').focus();
   },win?500:350);
 }
@@ -1306,9 +1357,9 @@ const ICON={
   clock:'<circle cx="26" cy="28" r="15" fill="#26304a"/><circle cx="26" cy="28" r="12" fill="#fff"/><path d="M22 7h8v6h-8z" fill="#26304a"/><path d="M26 28v-8M26 28l6 4" stroke="#e93f3b" stroke-width="3" stroke-linecap="round"/>'};
 const GOODS=[['deck','Upper bay','Adds a spot above the next bay for the same transport.'],['loop','Bigger loop','The loop holds 6 more rows, so more colours are in reach.'],['tidy','Friendly crowd','Riders arrive in big groups that match vehicles you can reach.'],['clock','Combo clock','Combos last twice as long.']];
 function shop(){
-  const next=S.over==='win',lv=S.n+(next?2:1),early=next||!S.moves.length,w=wallet();
-  $('shopP').textContent=next?`Get ready for level ${lv}. Boosts last for that level.`:`Boosts for level ${lv}. They last until you finish it.`;
-  $('purse').textContent=w+' points';$('shopX').textContent=next?'Play level '+lv:'Back to the game';
+  const next=S.over==='win',lv=levelName(next?nextLevel(S.n):S.n),early=next||!S.moves.length,w=wallet();
+  $('shopP').textContent=next?`Get ready for ${lv}. Boosts last for that level.`:`Boosts for ${lv}. They last until you finish it.`;
+  $('purse').textContent=w+' points';$('shopX').textContent=next?'Play '+lv:'Back to the game';
   $('shelf').innerHTML=GOODS.map(([k,n,t])=>{
     const deck=k==='deck',own=deck?save.deck>=4:save.boost.includes(k),c=deck?DECK(save.deck):BOOST[k],shut=!deck&&!early&&!own;
     return `<div><svg viewBox="0 0 52 52" aria-hidden="true">${ICON[k]}</svg><div><b>${n}${deck&&save.deck?' ('+save.deck+' built)':''}</b><span>${shut?'Buy this before your first bus of a level.':t}</span></div><button data-k="${k}" aria-label="Buy ${n} for ${c} points" ${own||shut||w<c?'disabled':''}>${own?'Yours':c}</button></div>`}).join('');
@@ -1322,7 +1373,7 @@ $('shelf').onclick=e=>{
   beep(784,.1,'triangle',.09);beep(1047,.16,'triangle',.09,.08);money();shop();$('shopX').focus({preventScroll:true});
 };
 $('bShop').onclick=$('endS').onclick=()=>{wake();shop();$('shopX').focus({preventScroll:true})};
-$('shopX').onclick=()=>{$('shop').hidden=true;if(S.over==='win')start(S.n+1)};
+$('shopX').onclick=()=>{$('shop').hidden=true;if(S.over==='win')start(nextLevel(S.n))};
 /* ---------- riders ---------- */
 const PACKS=['🐶🐱🐰🦊','🐼🐨🐯🦁','🐸🐵🐷🐮','🐧🐥🦉🦄','👧👦👵👴','👻🤖👽🎃'];
 const chars=t=>(self.Intl?.Segmenter?[...new Intl.Segmenter().segment(t)].map(x=>x.segment):[...t]).filter(x=>x.trim()).slice(0,4);
@@ -1363,16 +1414,41 @@ $('pic').onchange=async e=>{
 $('wearX').onclick=()=>$('wear').hidden=true;loadPics();
 $('bSound').onclick=()=>{save.sound=!save.sound;snd();store();wake()};
 $('endA').onclick=()=>sprint?leaveTrial():VS?vsLeave():S.over==='win'?start(S.n):back(S.rewind||1);
-$('endB').onclick=()=>sprint?startTrial(sprint.minutes):VS?vsAgain():start(S.over==='win'?S.n+1:S.n);
+$('endB').onclick=()=>sprint?startTrial(sprint.minutes,sprint.mixed):VS?vsAgain():
+  S.over==='win'&&S.n===LEVEL_COUNT-1?$('bLevels').click():start(S.over==='win'?nextLevel(S.n):S.n);
+function pickMode(mixed){
+  pickMixed=mixed;
+  const offset=mixed?PER_MODE:0,records=mixed?save.records:save.busRecords;
+  for(const [i,id] of ['busMode','mixMode'].entries()){
+    const count=save.done.filter(n=>n>=i*PER_MODE&&n<(i+1)*PER_MODE).length;
+    $(id).setAttribute('aria-pressed',mixed===Boolean(i));
+    $(id).querySelector('small').textContent=count+' / '+PER_MODE+' cleared';
+  }
+  $('modeHelp').textContent=mixed?'Match colour and trip. Buses, boats and planes each have their own bays.':'Match riders to buses by colour. Any bus can use any bay.';
+  $('levelHeading').textContent=mixed?'Mixed levels':'Bus levels';
+  $('times').innerHTML=[1,2,3].map(m=>`<button data-minutes="${m}">${m} min<small>Best ${records?.[m]||0}</small></button>`).join('');
+  $('grid').innerHTML=Array.from({length:PER_MODE},(_,i)=>{
+    const n=offset+i,done=save.done.includes(n);
+    return `<button data-n="${n}" aria-label="${levelName(n)}${done?', complete':''}" class="${n===S.n&&S.over!=='win'?'now':done?'done':''}">${i+1}</button>`;
+  }).join('');
+  const remix=Math.max(LEVEL_COUNT,S.n,...save.done.filter(n=>n>=LEVEL_COUNT).map(n=>n+1));
+  $('remix').hidden=mixed||!(save.done.includes(PER_MODE-1)||S.n>=LEVEL_COUNT||remix>LEVEL_COUNT);
+  $('remix').textContent='Bonus · '+levelName(remix);
+  $('remix').onclick=()=>chooseLevel(remix);
+}
+function chooseLevel(n){
+  $('pick').hidden=true;
+  if(n!==S.n||S.over)start(n);
+}
 $('bLevels').onclick=()=>{
-  $('times').innerHTML=[1,2,3].map(m=>`<button class="main" data-minutes="${m}">${m} min<small>Best ${save.records?.[m]||0}</small></button>`).join('');
-  const last=Math.max(LEVEL_COUNT,S.n+1,...save.done.map(d=>d+2));
-  $('grid').innerHTML=Array.from({length:last},(_,i)=>`<button data-n="${i}" aria-label="Level ${i+1}" class="${i===S.n?'now':save.done.includes(i)?'done':''}">${i+1}</button>`).join('');
-  $('pick').hidden=false;$('grid').querySelector('.now')?.focus({preventScroll:true});$('pick').firstElementChild.scrollTop=0;
+  pickMode(isMixed(S.n));$('pick').hidden=false;
+  $('pick').firstElementChild.scrollTop=0;
+  $(pickMixed?'mixMode':'busMode').focus({preventScroll:true});
 };
-$('mixedStart').onclick=()=> $('grid').querySelector('[data-n="24"]').click();
-$('grid').onclick=e=>{const b=e.target.closest('button');if(b){$('pick').hidden=true;$('end').hidden=true;start(+b.dataset.n)}};
-$('pickX').onclick=()=>$('pick').hidden=true;
+$('busMode').onclick=()=>pickMode(false);
+$('mixMode').onclick=()=>pickMode(true);
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)chooseLevel(+b.dataset.n)};
+$('backGame').onclick=$('pickX').onclick=()=>$('pick').hidden=true;
 
 /* ---------- versus ---------- */
 const KEYS={c:'crowd',r:'rare',t:'tow',k:'cone'},LETTER=Object.fromEntries(Object.entries(KEYS).map(([a,b])=>[b,a]));
